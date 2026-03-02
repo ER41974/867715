@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Organisateur personnel</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --primary: #4f46e5;
+        --primary-soft: #e0e7ff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --danger: #dc2626;
+        --ok: #16a34a;
+        --border: #e5e7eb;
+        --shadow: 0 12px 30px rgba(79, 70, 229, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: radial-gradient(circle at top, #eef2ff, var(--bg) 35%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 3rem 1rem;
+      }
+
+      .hero {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 3vw, 2.8rem);
+      }
+
+      .hero p {
+        margin-top: 0.75rem;
+        color: var(--muted);
+        max-width: 680px;
+        margin-inline: auto;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 1.25rem;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.75rem;
+      }
+
+      input,
+      select,
+      button {
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        font-size: 1rem;
+        padding: 0.75rem 0.9rem;
+      }
+
+      input:focus,
+      select:focus {
+        outline: 2px solid var(--primary-soft);
+        border-color: var(--primary);
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: var(--primary);
+        color: white;
+        font-weight: 600;
+      }
+
+      button:hover {
+        filter: brightness(1.05);
+      }
+
+      .controls {
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: space-between;
+      }
+
+      .controls .left,
+      .controls .right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .chip {
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        font-size: 0.92rem;
+        padding: 0.45rem 0.7rem;
+      }
+
+      .chip.active {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .stats {
+        margin-top: 1rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .stat {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.8rem;
+        text-align: center;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 1.3rem;
+      }
+
+      .list {
+        margin-top: 1.2rem;
+        display: grid;
+        gap: 0.7rem;
+      }
+
+      .task {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.9rem;
+        align-items: center;
+        padding: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .task.done {
+        background: #f8fafc;
+      }
+
+      .task.done .title {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+
+      .title {
+        font-weight: 600;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .priority {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.82rem;
+        padding: 0.2rem 0.45rem;
+        border-radius: 999px;
+      }
+
+      .priority.low {
+        color: #166534;
+        background: #dcfce7;
+      }
+
+      .priority.medium {
+        color: #92400e;
+        background: #fef3c7;
+      }
+
+      .priority.high {
+        color: #991b1b;
+        background: #fee2e2;
+      }
+
+      .actions {
+        display: inline-flex;
+        gap: 0.4rem;
+      }
+
+      .btn-ghost,
+      .btn-danger {
+        padding: 0.45rem 0.65rem;
+        font-size: 0.85rem;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+      }
+
+      .btn-danger {
+        color: var(--danger);
+        border-color: #fecaca;
+        background: #fff5f5;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 2rem 0.6rem;
+        color: var(--muted);
+      }
+
+      footer {
+        margin-top: 1.3rem;
+        color: var(--muted);
+        text-align: center;
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <h1>TaskFlow — ton app de suivi, simple et claire</h1>
+        <p>
+          J'ai créé une version HTML autonome (sans dépendance) avec gestion des tâches,
+          priorités, filtres, statistiques en temps réel et sauvegarde locale.
+        </p>
+      </section>
+
+      <section class="card">
+        <form id="task-form">
+          <input id="task-input" type="text" maxlength="140" placeholder="Ajouter une nouvelle tâche..." required />
+          <button type="submit">Ajouter</button>
+        </form>
+
+        <div class="controls">
+          <div class="left" role="group" aria-label="Filtrer les tâches">
+            <button type="button" class="chip active" data-filter="all">Toutes</button>
+            <button type="button" class="chip" data-filter="open">À faire</button>
+            <button type="button" class="chip" data-filter="done">Terminées</button>
+          </div>
+
+          <div class="right">
+            <select id="priority-select" aria-label="Choisir la priorité">
+              <option value="medium">Priorité moyenne</option>
+              <option value="low">Priorité basse</option>
+              <option value="high">Priorité haute</option>
+            </select>
+            <button type="button" class="chip" id="clear-done">Supprimer terminées</button>
+          </div>
+        </div>
+
+        <div class="stats" aria-live="polite">
+          <article class="stat"><strong id="total-count">0</strong>Total</article>
+          <article class="stat"><strong id="open-count">0</strong>Ouvertes</article>
+          <article class="stat"><strong id="done-count">0</strong>Terminées</article>
+        </div>
+
+        <section id="task-list" class="list" aria-label="Liste des tâches"></section>
+        <p id="empty-state" class="empty">Aucune tâche pour le moment. Lance-toi 🚀</p>
+      </section>
+
+      <footer>Version HTML autonome — fonctionne hors-ligne dans un simple navigateur.</footer>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "taskflow.tasks";
+      const form = document.getElementById("task-form");
+      const input = document.getElementById("task-input");
+      const prioritySelect = document.getElementById("priority-select");
+      const taskList = document.getElementById("task-list");
+      const emptyState = document.getElementById("empty-state");
+      const clearDoneBtn = document.getElementById("clear-done");
+      const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
+
+      const totalCount = document.getElementById("total-count");
+      const openCount = document.getElementById("open-count");
+      const doneCount = document.getElementById("done-count");
+
+      let filter = "all";
+      let tasks = readTasks();
+
+      function readTasks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function persist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function priorityLabel(level) {
+        if (level === "high") return "Haute";
+        if (level === "low") return "Basse";
+        return "Moyenne";
+      }
+
+      function formatDate(ts) {
+        return new Intl.DateTimeFormat("fr-FR", {
+          dateStyle: "short",
+          timeStyle: "short",
+        }).format(new Date(ts));
+      }
+
+      function visibleTasks() {
+        if (filter === "done") return tasks.filter((t) => t.done);
+        if (filter === "open") return tasks.filter((t) => !t.done);
+        return tasks;
+      }
+
+      function render() {
+        const visible = visibleTasks();
+
+        taskList.innerHTML = visible
+          .map(
+            (task) => `
+            <article class="task ${task.done ? "done" : ""}">
+              <input type="checkbox" data-action="toggle" data-id="${task.id}" ${task.done ? "checked" : ""} aria-label="Marquer comme terminée" />
+              <div>
+                <div class="title">${task.title}</div>
+                <div class="meta">
+                  Créée le ${formatDate(task.createdAt)} ·
+                  <span class="priority ${task.priority}">Priorité ${priorityLabel(task.priority)}</span>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn-danger" data-action="delete" data-id="${task.id}" type="button">Supprimer</button>
+              </div>
+            </article>
+          `,
+          )
+          .join("");
+
+        emptyState.hidden = visible.length > 0;
+
+        totalCount.textContent = tasks.length;
+        const done = tasks.filter((task) => task.done).length;
+        doneCount.textContent = done;
+        openCount.textContent = tasks.length - done;
+
+        filterButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === filter);
+        });
+      }
+
+      function addTask(title, priority) {
+        tasks = [
+          {
+            id: crypto.randomUUID(),
+            title,
+            priority,
+            done: false,
+            createdAt: Date.now(),
+          },
+          ...tasks,
+        ];
+        persist();
+        render();
+      }
+
+      function toggleTask(id) {
+        tasks = tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task));
+        persist();
+        render();
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter((task) => task.id !== id);
+        persist();
+        render();
+      }
+
+      function clearDone() {
+        tasks = tasks.filter((task) => !task.done);
+        persist();
+        render();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = input.value.trim();
+        if (!title) return;
+        addTask(title, prioritySelect.value);
+        input.value = "";
+        input.focus();
+      });
+
+      clearDoneBtn.addEventListener("click", clearDone);
+
+      taskList.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        const { action, id } = target.dataset;
+        if (!action || !id) return;
+
+        if (action === "delete") deleteTask(id);
+      });
+
+      taskList.addEventListener("change", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+        const { action, id } = target.dataset;
+        if (action === "toggle" && id) toggleTask(id);
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>
